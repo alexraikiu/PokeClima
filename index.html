@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clima Pokémon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #98edf1;
+            transition: background 1s ease;
+        }
+
+        .contenedor {
+            background: rgba(75, 61, 61, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 28px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255,255,255,0.3);
+            color: white;
+            outline: none;
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.7); }
+
+        input:focus { background: rgba(255,255,255,0.4); }
+
+        button {
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: rgba(255, 64, 64, 0.5); }
+
+        .resultado { display: none; }
+
+        .ciudad-nombre {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .temp {
+            font-size: 72px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .descripcion {
+            font-size: 18px;
+            opacity: 0.9;
+            text-transform: capitalize;
+            margin-bottom: 24px;
+        }
+
+        .detalles {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 32px;
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .divider {
+            width: 60%;
+            height: 1px;
+            background: rgba(255,255,255,0.3);
+            margin: 0 auto 32px;
+        }
+
+        .pokemon-seccion h3 {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 16px;
+        }
+
+        .pokemon-img {
+            width: 160px;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));
+            animation: flotar 3s ease-in-out infinite;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-12px); }
+        }
+
+        .pokemon-nombre {
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: capitalize;
+            margin-top: 8px;
+        }
+
+        .tipo {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.25);
+            font-size: 13px;
+            margin: 6px 4px 0;
+            text-transform: capitalize;
+        }
+
+        .error {
+            display: none;
+            background: rgba(255,100,100,0.3);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 14px;
+        }
+
+        .cargando {
+            display: none;
+            opacity: 0.8;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        #sugerencias {
+    position: absolute;
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 10;
+    margin-top: 4px;
+    }
+
+    .sugerencia-item {
+    padding: 12px 18px;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+    transition: background 0.2s;
+    }
+
+    .sugerencia-item:hover {
+    background: #f0f0f0;
+    }
+
+    #sugerencias {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>🌤️ Clima Pokémon</h1>
+        <p class="subtitulo">Descubre qué Pokémon representa el clima de tu ciudad</p>
+
+        <div class="input-area">
+            <input type="text" id="inputCiudad" placeholder="Escribe una ciudad..." autocomplete="off">
+<div         id="sugerencias"></div>
+            <button id="btnBuscar">Buscar</button>
+        </div>
+
+        <p class="cargando" id="cargando">Buscando clima y Pokémon... ⏳</p>
+        <p class="error" id="error">Ciudad no encontrada 😢 Intenta con otro nombre</p>
+
+        <div class="resultado" id="resultado">
+            <p class="ciudad-nombre" id="ciudadNombre"></p>
+            <p class="temp" id="temp"></p>
+            <p class="descripcion" id="descripcion"></p>
+            <div class="detalles">
+                <span id="humedad">💧 --%</span>
+                <span id="viento">💨 -- km/h</span>
+                <span id="sensacion">🌡️ --°C</span>
+            </div>
+            <div class="divider"></div>
+            <div class="pokemon-seccion">
+                <h3 id="pokemonMensaje"></h3>
+                <img class="pokemon-img" id="pokemonImg" src="" alt="">
+                <p class="pokemon-nombre" id="pokemonNombre"></p>
+                <div id="pokemonTipos"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_CLIMA = "621326f6ce64b204efc128554304b2b1";
+
+        // Mapa de clima a Pokémon
+        const climaPokemon = {
+            "thunderstorm": { pokemon: "raichu",     mensaje: "⚡ Hay tormenta, como Raichu" },
+            "drizzle":      { pokemon: "squirtle",   mensaje: "🌧️ Llovizna, como Squirtle" },
+            "rain":         { pokemon: "vaporeon",   mensaje: "🌧️ Lluvia, como Vaporeon" },
+            "snow":         { pokemon: "jynx",       mensaje: "❄️ Nieve, como Jynx" },
+            "mist":         { pokemon: "gastly",     mensaje: "🌫️ Neblina, como Gastly" },
+            "fog":          { pokemon: "haunter",    mensaje: "🌫️ Niebla, como Haunter" },
+            "haze":         { pokemon: "koffing",    mensaje: "😶‍🌫️ Bruma, como Koffing" },
+            "clear":        { pokemon: "charizard",  mensaje: "☀️ Despejado, como Charizard" },
+            "clouds":       { pokemon: "pidgeot",    mensaje: "☁️ Nublado, como Pidgeot" }
+        };
+
+        // Colores de fondo por clima
+        const colorFondo = {
+            "thunderstorm": "#636e72",
+            "drizzle":      "#74b9ff",
+            "rain":         "#0984e3",
+            "snow":         "#dfe6e9",
+            "mist":         "#b2bec3",
+            "fog":          "#636e72",
+            "haze":         "#b2bec3",
+            "clear":        "#fdcb6e",
+            "clouds":       "#74b9ff"
+        };
+
+        const btnBuscar    = document.querySelector("#btnBuscar");
+        const inputCiudad  = document.querySelector("#inputCiudad");
+        const resultado    = document.querySelector("#resultado");
+        const error        = document.querySelector("#error");
+        const cargando     = document.querySelector("#cargando");
+        let sugerencias = document.querySelector("#sugerencias");
+        let timeoutId;
+
+        inputCiudad.addEventListener("input", function() {
+        let valor = inputCiudad.value.trim();
+
+        // Limpiar timeout anterior
+        clearTimeout(timeoutId);
+
+        if (valor.length < 3) {
+        sugerencias.innerHTML = "";
+        return;
+        }
+
+        // Esperar 400ms antes de buscar para no hacer fetch en cada tecla
+        timeoutId = setTimeout(function() {
+        fetch("https://api.openweathermap.org/geo/1.0/direct?q=" + valor + "&limit=5&appid=" + API_CLIMA)
+            .then(function(res) { return res.json(); })
+            .then(function(ciudades) {
+                sugerencias.innerHTML = "";
+
+                if (ciudades.length === 0) return;
+
+                ciudades.forEach(function(ciudad) {
+                    let item = document.createElement("div");
+                    item.classList.add("sugerencia-item");
+                    item.textContent = ciudad.name + ", " + (ciudad.state ? ciudad.state + ", " : "") + ciudad.country;
+
+                    item.addEventListener("click", function() {
+                        inputCiudad.value = ciudad.name;
+                        sugerencias.innerHTML = "";
+                        btnBuscar.click();
+                    });
+
+                    sugerencias.appendChild(item);
+                     });
+                     });
+                     }, 400);
+                    });
+
+    // Cerrar sugerencias al hacer click fuera
+    document.addEventListener("click", function(e) {
+    if (e.target !== inputCiudad) {
+        sugerencias.innerHTML = "";
+    }
+    });
+
+        btnBuscar.addEventListener("click", function() {
+            let ciudad = inputCiudad.value.trim();
+            if (ciudad === "") { alert("Escribe una ciudad"); return; }
+
+            // Reset
+            resultado.style.display = "none";
+            error.style.display = "none";
+            cargando.style.display = "block";
+
+            fetch("https://api.openweathermap.org/data/2.5/weather?q=" + ciudad + "&appid=" + API_CLIMA + "&units=metric&lang=es")
+                .then(function(res) {
+                    if (!res.ok) throw new Error("Ciudad no encontrada");
+                    return res.json();
+                })
+                .then(function(clima) {
+                    // Datos del clima
+                    let condicion = clima.weather[0].main.toLowerCase();
+                    let temp      = Math.round(clima.main.temp);
+                    let sensacion = Math.round(clima.main.feels_like);
+                    let humedad   = clima.main.humidity;
+                    let viento    = Math.round(clima.wind.speed * 3.6);
+                    let desc      = clima.weather[0].description;
+
+                    // Mostrar clima
+                    document.querySelector("#ciudadNombre").textContent = clima.name + ", " + clima.sys.country;
+                    document.querySelector("#temp").textContent         = temp + "°C";
+                    document.querySelector("#descripcion").textContent  = desc;
+                    document.querySelector("#humedad").textContent      = "💧 " + humedad + "%";
+                    document.querySelector("#viento").textContent       = "💨 " + viento + " km/h";
+                    document.querySelector("#sensacion").textContent    = "🌡️ " + sensacion + "°C";
+
+                    // Cambiar fondo
+                    let fondo = colorFondo[condicion] || "#74b9ff";
+                    document.body.style.background = fondo;
+
+                    // Pokémon según clima
+                    let info = climaPokemon[condicion] || { pokemon: "eevee", mensaje: "🌈 Clima especial, como Eevee" };
+
+                    return fetch("https://pokeapi.co/api/v2/pokemon/" + info.pokemon)
+                        .then(function(res) { return res.json(); })
+                        .then(function(poke) {
+                            document.querySelector("#pokemonMensaje").textContent = info.mensaje;
+                            document.querySelector("#pokemonImg").src             = poke.sprites.front_default;
+                            document.querySelector("#pokemonNombre").textContent  = poke.name;
+
+                            let tipos = poke.types.map(function(t) {
+                                return `<span class="tipo">${t.type.name}</span>`;
+                            }).join("");
+                            document.querySelector("#pokemonTipos").innerHTML = tipos;
+
+                            cargando.style.display  = "none";
+                            resultado.style.display = "block";
+                        });
+                })
+                .catch(function() {
+                    cargando.style.display = "none";
+                    error.style.display    = "block";
+                });
+        });
+
+        inputCiudad.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") btnBuscar.click();
+        });
+    </script>
+</body>
+</html>
